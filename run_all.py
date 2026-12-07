@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 STEPS = ["01_load_clean", "02_benchmark_ols", "03_entropy_balancing",
-         "04_dml", "05_trimming", "06_tables_figures"]
+         "04_dml", "05_trimming", "06_tables_figures", "07_placebo"]
 
 if __name__ == "__main__":
     src = Path(__file__).resolve().parent / "src"
