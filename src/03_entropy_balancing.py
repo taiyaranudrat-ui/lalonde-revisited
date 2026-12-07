@@ -67,8 +67,9 @@ def effective_sample_size(w: np.ndarray) -> float:
     return 1.0 / np.sum((w / w.sum()) ** 2)
 
 
-def eb_att(df: pd.DataFrame, covs: list[str], n_boot: int = N_BOOT, seed: int = SEED) -> dict:
-    """ATT = treated mean of re78 minus EB-weighted control mean, with bootstrap SE.
+def eb_att(df: pd.DataFrame, covs: list[str], n_boot: int = N_BOOT, seed: int = SEED,
+           outcome: str = "re78") -> dict:
+    """ATT = treated mean of `outcome` minus EB-weighted control mean, with bootstrap SE.
 
     Only controls are reweighted, towards the treated means, which is exactly what
     the ATT needs; the treated sample stays as it is. The bootstrap resamples treated
@@ -77,7 +78,7 @@ def eb_att(df: pd.DataFrame, covs: list[str], n_boot: int = N_BOOT, seed: int = 
     """
     t, c = df[df.treat == 1], df[df.treat == 0]
     Xt, Xc = t[covs].to_numpy(float), c[covs].to_numpy(float)
-    yt, yc = t["re78"].to_numpy(), c["re78"].to_numpy()
+    yt, yc = t[outcome].to_numpy(), c[outcome].to_numpy()
 
     w = entropy_balance(Xc, Xt.mean(axis=0))
     estimate = yt.mean() - w @ yc

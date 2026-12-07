@@ -94,37 +94,47 @@ def fig_overlap() -> None:
     fig.savefig(FIGURES / "fig1_pscore_overlap.pdf")
 
 
-def fig_coefplot(table: pd.DataFrame) -> None:
-    """Figure 2: every estimate with its 95% CI against the experimental benchmark."""
-    benchmark = table.loc[table.estimator == "Difference in means", "estimate"].item()
-    rows = [("NSW experimental", e) for e in ESTIMATORS[:2]]
-    rows += [(LABELS[s], e) for s in OBS_SAMPLES for e in ESTIMATORS[2:]]
-    fig, ax = plt.subplots(figsize=(8, 5.2))
+def fig_coefplot(table: pd.DataFrame, benchmark: float | None = None,
+                 ref_label: str = "Experimental ATT", path_stem: str = "fig2_coefplot",
+                 xlabel: str = "Estimated ATT on 1978 earnings (1982 US$), 95% CI") -> None:
+    """Coefficient plot: every estimate in `table` with its 95% CI against a reference line.
+
+    The reference defaults to the experimental difference in means (Figure 2); the
+    placebo figures pass 0, the known true effect. Rows follow the table's order.
+    """
+    if benchmark is None:
+        benchmark = table.loc[table.estimator == "Difference in means", "estimate"].item()
+    rows = list(dict.fromkeys(zip(table["sample"], table.estimator)))
+    fig, ax = plt.subplots(figsize=(8, 0.55 * len(rows) + 1.0))
     styles = {"Full": dict(color=BLUE, marker="o", mfc=BLUE, dy=-0.15),
               "Trimmed": dict(color=ORANGE, marker="s", mfc="white", dy=0.15)}
+    labelled = set()
     for i, (sample, estimator) in enumerate(rows):
+        exp = sample == "NSW experimental"  # experimental rows: one grey point, no trimming
         for spec, st in styles.items():
             r = table[(table["sample"] == sample) & (table.estimator == estimator) &
                       (table.specification == spec)]
             if r.empty:
                 continue
-            color = MUTED if sample == "NSW experimental" else st["color"]
-            y = i + (0 if sample == "NSW experimental" else st["dy"])
-            ax.errorbar(r.estimate, y, xerr=1.96 * r.se, fmt=st["marker"], color=color,
-                        mfc=MUTED if sample == "NSW experimental" else st["mfc"],
-                        ms=7, lw=1.5, capsize=0,
-                        label=spec if (i == 2) else None)
+            label = None if exp or spec in labelled else spec
+            labelled.add(label)
+            ax.errorbar(r.estimate, i + (0 if exp else st["dy"]), xerr=1.96 * r.se,
+                        fmt=st["marker"], color=MUTED if exp else st["color"],
+                        mfc=MUTED if exp else st["mfc"], ms=7, lw=1.5, capsize=0, label=label)
     ax.axvline(benchmark, color=INK, ls="--", lw=1)
-    ax.text(benchmark, -0.9, f" Experimental ATT = ${benchmark:,.0f}", color=INK, fontsize=9)
-    for y in (1.5, 4.5):
-        ax.axhline(y, color="#d9d9d9", lw=0.8)
+    ax.text(benchmark, -0.9, f" {ref_label} = ${benchmark:,.0f}", color=INK, fontsize=9)
+    for i in range(1, len(rows)):  # thin rule between sample groups
+        if rows[i][0] != rows[i - 1][0]:
+            ax.axhline(i - 0.5, color="#d9d9d9", lw=0.8)
     ax.set_yticks(range(len(rows)), [f"{s}: {e}" for s, e in rows])
     ax.set_ylim(len(rows) - 0.5, -1.2)
-    ax.set_xlabel("Estimated ATT on 1978 earnings (1982 US$), 95% CI")
-    ax.legend(frameon=False, loc="upper left", title="Observational estimates")
+    ax.set_xlabel(xlabel)
+    # Legend sits above the axes so it can never cover an interval.
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2,
+              title="Observational estimates:", alignment="left")
     _style(fig, [ax])
-    fig.savefig(FIGURES / "fig2_coefplot.png", dpi=200)
-    fig.savefig(FIGURES / "fig2_coefplot.pdf")
+    fig.savefig(FIGURES / f"{path_stem}.png", dpi=200)
+    fig.savefig(FIGURES / f"{path_stem}.pdf")
 
 
 def _style(fig, axes) -> None:

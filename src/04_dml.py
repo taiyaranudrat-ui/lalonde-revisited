@@ -14,7 +14,8 @@ from common import BASE_COVS, OBS_SAMPLES, SEED, load_clean, save_estimates
 DML_COVS = BASE_COVS + ["u74", "u75"]
 
 
-def dml_att(df: pd.DataFrame, covs: list[str] = DML_COVS, seed: int = SEED) -> dict:
+def dml_att(df: pd.DataFrame, covs: list[str] = DML_COVS, seed: int = SEED,
+            outcome: str = "re78") -> dict:
     """ATT from DoubleMLIRM with score='ATTE', random-forest nuisances, 5-fold cross-fitting.
 
     The ATTE score needs only E[Y | D=0, X] and the propensity score: with the
@@ -24,7 +25,7 @@ def dml_att(df: pd.DataFrame, covs: list[str] = DML_COVS, seed: int = SEED) -> d
     """
     # DoubleML draws its fold assignment from NumPy's global RNG.
     np.random.seed(seed)
-    data = DoubleMLData(df, y_col="re78", d_cols="treat", x_cols=covs)
+    data = DoubleMLData(df, y_col=outcome, d_cols="treat", x_cols=covs)
     forest = {"n_estimators": 500, "min_samples_leaf": 5, "random_state": seed, "n_jobs": -1}
     model = DoubleMLIRM(
         data, ml_g=RandomForestRegressor(**forest), ml_m=RandomForestClassifier(**forest),

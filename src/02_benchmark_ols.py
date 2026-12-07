@@ -7,8 +7,8 @@ import statsmodels.api as sm
 from common import COVS, OBS_SAMPLES, load_clean, save_estimates
 
 
-def ols_att(df: pd.DataFrame, covs: list[str]) -> dict:
-    """Coefficient on `treat` from OLS of re78 on treat + covs, with HC1 robust SEs.
+def ols_att(df: pd.DataFrame, covs: list[str], outcome: str = "re78") -> dict:
+    """Coefficient on `treat` from OLS of `outcome` on treat + covs, with HC1 robust SEs.
 
     With no covariates this is the difference in means, which identifies the ATT
     (and ATE) under randomisation. With covariates it equals the ATT only if
@@ -16,7 +16,7 @@ def ols_att(df: pd.DataFrame, covs: list[str]) -> dict:
     average of effects, which is a second reason naive OLS need not hit the ATT.
     """
     X = sm.add_constant(df[["treat"] + covs].astype(float))
-    fit = sm.OLS(df["re78"], X).fit(cov_type="HC1")
+    fit = sm.OLS(df[outcome], X).fit(cov_type="HC1")
     return {"estimate": fit.params["treat"], "se": fit.bse["treat"],
             "n_treated": int(df.treat.sum()), "n_control": int((df.treat == 0).sum())}
 
