@@ -8,7 +8,8 @@ econometric estimators of the time could not recover the experimental effect. Th
 project asks the same question with modern tools: on the Dehejia–Wahba (1999) NSW
 subsample, do **entropy balancing** and **double/debiased machine learning**,
 with and without **overlap trimming**, recover the experimental estimate of the
-effect of training on 1978 earnings?
+effect of training on 1978 earnings? Two placebo tests, where the true effect is known to
+be zero, then check whether the assumption behind these methods holds up.
 
 The estimand throughout is the **average treatment effect on the treated (ATT)**.
 The experiment randomised among people who applied for the programme, so the
@@ -60,7 +61,8 @@ python run_all.py
 python -m pytest tests
 ```
 
-`run_all.py` runs the six steps in order and takes about 2–3 minutes on 4 cores.
+`run_all.py` runs the seven steps in order and takes about 9 minutes on 4 cores
+(most of it is the placebo step, which re-runs every estimator 12 times).
 Every output in `output/` is regenerated.
 
 Each step also runs on its own, e.g. `python src/03_entropy_balancing.py`. A step
@@ -78,6 +80,7 @@ seed, set in `src/common.py`.
 | `03_entropy_balancing.py` | Entropy balancing (Hainmueller 2012), **written from scratch** | Convex dual solved with Newton's method (`scipy`, trust region); 500 stratified bootstrap reps |
 | `04_dml.py` | DML, `DoubleMLIRM(score="ATTE")` | Random-forest nuisance models, 5-fold cross-fitting |
 | `05_trimming.py` | Propensity-score support trimming, then steps 2–4 re-run | Logit propensity score |
+| `07_placebo.py` | Two placebo tests, true effect = 0 (see below) | Same estimators, full and trimmed |
 
 **Entropy balancing**
 - **Balance targets.** The control weights match the treated means of every covariate exactly. Including age² and education² means second moments are matched for those two variables.
@@ -139,13 +142,52 @@ The benchmark is **$1,794** (SE 671). Gap = estimate − benchmark.
    trimming, the raw control means are still far from the treated means. Trimming
    removes controls with no comparable treated units, but it does not create
    balance.
-5. **Caveat.** Getting close to the benchmark here does not show that
-   unconfoundedness holds. Imbens & Xu (2024) show that modern estimators mainly
-   agree *with each other* once overlap is handled. Whether they match the
-   experiment depends on the sample, and placebo tests (e.g. using re75 as the
-   outcome) cast doubt on the assumption. Those placebo tests are not run here, so
-   treat this exercise as a check on the estimators, not on the identifying
-   assumption.
+5. **The placebo tests say the close match is partly luck.** See the next
+   section.
+
+## Placebo tests
+
+Getting close to $1,794 can't validate a method on its own: with CIs about
+±$1,500 wide, a biased method can land near the benchmark by chance. A placebo test
+is a comparison where the true effect is known to be **$0**, so any estimate away
+from zero is bias. `src/07_placebo.py` runs two of them with the same estimators,
+on both the full and the trimmed samples. Full results:
+`output/tables/placebo_results.csv` (and `.tex`).
+
+| Test | What is compared | Covariates | Truth |
+|---|---|---|---|
+| **Placebo treatment** (Heckman & Hotz 1989) | NSW *experimental controls* (never trained) vs. PSID/CPS | DW set | $0 |
+| **Placebo outcome** (Imbens & Xu 2024) | NSW treated vs. PSID/CPS, outcome = **1975** earnings (before training) | DW set without re75, u75 | $0 |
+
+| Estimator | Placebo treatment: PSID-1 | CPS-1 | Placebo outcome: PSID-1 | CPS-1 |
+|---|---|---|---|---|
+| Naive OLS | −1,317 (821) | −414 (431) | **−2,600** (591) | **−1,059** (276) |
+| Entropy balancing | 1,052 (841) | −276 (661) | **−2,014** (694) | **−1,484** (433) |
+| DML (IRM, ATTE) | 387 (724) | −52 (675) | **−2,659** (478) | **−1,287** (307) |
+
+Full samples shown; the trimmed results are similar. **Bold** means the 95% CI
+excludes zero, i.e. the test fails. Under randomisation, the experimental treated–control
+gap in 1975 earnings is $265 (SE 305), as it should be.
+
+![Placebo treatment](output/figures/fig3_placebo_treatment.png)
+
+![Placebo outcome](output/figures/fig4_placebo_outcome.png)
+
+**What the tests show:**
+- **The placebo treatment test passes, but weakly.** Every CI includes zero, and
+  DML comes closest. The PSID intervals are wide enough (about ±$1,600) that a bias
+  of $1,000 would also pass, so this test has little power.
+- **The placebo outcome test fails for every estimator, on both samples, with or
+  without trimming.** Each method finds a large, significant "effect" of training on
+  earnings *before* training began. This is the Ashenfelter dip: people joined NSW
+  right after their earnings collapsed, and 1974 earnings plus demographics cannot
+  predict that collapse.
+- **What this means for the main results.** The main estimates do condition on 1975
+  earnings, so this failure doesn't prove they are biased. It does show that
+  selection into the programme depends on recent earnings shocks the covariates
+  only partly capture. The assumption behind every method here is doing a lot of
+  work, and the close match to $1,794 should be read as encouraging but fragile.
+  This is the same conclusion Imbens & Xu (2024) reach.
 
 ## Repository layout
 
@@ -158,6 +200,7 @@ src/03_entropy_balancing.py  entropy balancing from scratch + bootstrap
 src/04_dml.py                DoubleML IRM, ATTE score
 src/05_trimming.py           propensity score, support trimming, re-estimation
 src/06_tables_figures.py     main/balance tables (CSV, LaTeX), figures
+src/07_placebo.py            placebo treatment and placebo outcome tests
 tests/                       entropy-balancing unit tests (toy data)
 data/raw/                    original Dehejia–Wahba files (untouched)
 data/clean/                  derived analysis files (rebuilt, not committed)
@@ -166,10 +209,11 @@ output/tables/, output/figures/
 
 ## References
 
+- Bach, P., Chernozhukov, V., Kurz, M. S., & Spindler, M. (2022). DoubleML: An object-oriented implementation of double machine learning in Python. *Journal of Machine Learning Research*, 23(53), 1–6.
 - Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*, 21(1), C1–C68.
 - Crump, R. K., Hotz, V. J., Imbens, G. W., & Mitnik, O. A. (2009). Dealing with limited overlap in estimation of average treatment effects. *Biometrika*, 96(1), 187–199.
 - Dehejia, R. H., & Wahba, S. (1999). Causal effects in nonexperimental studies: Reevaluating the evaluation of training programs. *Journal of the American Statistical Association*, 94(448), 1053–1062.
 - Hainmueller, J. (2012). Entropy balancing for causal effects: A multivariate reweighting method to produce balanced samples in observational studies. *Political Analysis*, 20(1), 25–46.
+- Heckman, J. J., & Hotz, V. J. (1989). Choosing among alternative nonexperimental methods for estimating the impact of social programs: The case of manpower training. *Journal of the American Statistical Association*, 84(408), 862–874.
 - Imbens, G. W., & Xu, Y. (2024). LaLonde (1986) after nearly four decades: Lessons learned. arXiv:2406.00827.
 - LaLonde, R. J. (1986). Evaluating the econometric evaluations of training programs with experimental data. *American Economic Review*, 76(4), 604–620.
-- Bach, P., Chernozhukov, V., Kurz, M. S., & Spindler, M. (2022). DoubleML: An object-oriented implementation of double machine learning in Python. *Journal of Machine Learning Research*, 23(53), 1–6.
