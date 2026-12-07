@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# Derived files are rebuilt by run_all.py; raw data is committed.
+data/clean/*
+!data/clean/.gitkeep
