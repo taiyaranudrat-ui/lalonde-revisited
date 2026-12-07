@@ -1,0 +1,5 @@
+sample,trimmed,estimator,estimate,se,n_treated,n_control
+nsw,False,Difference in means,1794.3424042702686,670.824492679376,185,260
+nsw,False,OLS + covariates,1586.4525752457525,664.5723954159853,185,260
+psid,False,Naive OLS,238.5134122559253,850.5969484233573,185,2490
+cps,False,Naive OLS,1183.80815091194,627.5787915772263,185,15992

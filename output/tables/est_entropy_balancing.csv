@@ -1,0 +1,3 @@
+sample,trimmed,estimator,estimate,se,n_treated,n_control,ess_control,boot_failures
+psid,False,Entropy balancing,2266.9718642832386,838.5597516865037,185,2490,22.504865187965983,14
+cps,False,Entropy balancing,1466.6606140583363,798.8175584998753,185,15992,122.17415068941297,0
