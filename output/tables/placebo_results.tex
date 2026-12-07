@@ -1,0 +1,35 @@
+\begin{table}[htbp]
+\centering
+\caption{Placebo tests (true effect = 0 in both)}
+\begin{tabular}{llllrrrrrrr}
+\toprule
+Test & Sample & Estimator & Sample def. & ATT & SE & CI low & CI high & $N_T$ & $N_C$ & ESS$_C$ \\
+\midrule
+Placebo outcome & NSW experimental & Difference in means & Full & 265 & 305 & -333 & 863 & 185 & 260 &  \\
+Placebo treatment & PSID-1 & Naive OLS & Full & -1,317 & 821 & -2,925 & 292 & 260 & 2,490 &  \\
+Placebo treatment & PSID-1 & Entropy balancing & Full & 1,052 & 841 & -597 & 2,701 & 260 & 2,490 & 14.2 \\
+Placebo treatment & PSID-1 & DML (IRM, ATTE) & Full & 387 & 724 & -1,031 & 1,806 & 260 & 2,490 &  \\
+Placebo treatment & PSID-1 & Naive OLS & Trimmed & -1,103 & 1,007 & -3,077 & 870 & 260 & 990 &  \\
+Placebo treatment & PSID-1 & Entropy balancing & Trimmed & 1,055 & 880 & -669 & 2,780 & 260 & 990 & 14.2 \\
+Placebo treatment & PSID-1 & DML (IRM, ATTE) & Trimmed & 289 & 531 & -753 & 1,331 & 260 & 990 &  \\
+Placebo treatment & CPS-1 & Naive OLS & Full & -414 & 431 & -1,260 & 432 & 260 & 15,992 &  \\
+Placebo treatment & CPS-1 & Entropy balancing & Full & -276 & 661 & -1,570 & 1,019 & 260 & 15,992 & 77.3 \\
+Placebo treatment & CPS-1 & DML (IRM, ATTE) & Full & -52 & 675 & -1,376 & 1,271 & 260 & 15,992 &  \\
+Placebo treatment & CPS-1 & Naive OLS & Trimmed & -303 & 464 & -1,212 & 605 & 260 & 6,893 &  \\
+Placebo treatment & CPS-1 & Entropy balancing & Trimmed & -277 & 611 & -1,475 & 921 & 260 & 6,893 & 77.6 \\
+Placebo treatment & CPS-1 & DML (IRM, ATTE) & Trimmed & -144 & 727 & -1,568 & 1,280 & 260 & 6,893 &  \\
+Placebo outcome & PSID-1 & Naive OLS & Full & -2,600 & 591 & -3,759 & -1,441 & 185 & 2,490 &  \\
+Placebo outcome & PSID-1 & Entropy balancing & Full & -2,014 & 694 & -3,374 & -654 & 185 & 2,490 & 25.0 \\
+Placebo outcome & PSID-1 & DML (IRM, ATTE) & Full & -2,659 & 478 & -3,595 & -1,723 & 185 & 2,490 &  \\
+Placebo outcome & PSID-1 & Naive OLS & Trimmed & -3,251 & 664 & -4,552 & -1,950 & 185 & 1,117 &  \\
+Placebo outcome & PSID-1 & Entropy balancing & Trimmed & -2,020 & 705 & -3,402 & -639 & 185 & 1,117 & 25.2 \\
+Placebo outcome & PSID-1 & DML (IRM, ATTE) & Trimmed & -3,114 & 482 & -4,059 & -2,170 & 185 & 1,117 &  \\
+Placebo outcome & CPS-1 & Naive OLS & Full & -1,059 & 276 & -1,599 & -519 & 185 & 15,992 &  \\
+Placebo outcome & CPS-1 & Entropy balancing & Full & -1,484 & 433 & -2,332 & -635 & 185 & 15,992 & 132.0 \\
+Placebo outcome & CPS-1 & DML (IRM, ATTE) & Full & -1,287 & 307 & -1,888 & -686 & 185 & 15,992 &  \\
+Placebo outcome & CPS-1 & Naive OLS & Trimmed & -1,363 & 297 & -1,945 & -781 & 185 & 6,743 &  \\
+Placebo outcome & CPS-1 & Entropy balancing & Trimmed & -1,478 & 426 & -2,312 & -643 & 185 & 6,743 & 134.3 \\
+Placebo outcome & CPS-1 & DML (IRM, ATTE) & Trimmed & -1,186 & 282 & -1,739 & -633 & 185 & 6,743 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
